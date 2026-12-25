@@ -761,7 +761,22 @@
         }
 
             </style>
-            </head>
+            <script id="rl-lite-detect">
+if(matchMedia('(pointer:coarse)').matches||innerWidth<768||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4)document.documentElement.classList.add('rl-lite');
+</script>
+<style id="rl-lite-style">
+  .rl-paused,.rl-paused::before,.rl-paused::after{animation-play-state:paused!important}
+  html.rl-lite *,html.rl-lite *::before,html.rl-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+  html.rl-lite body{background:#000!important}
+  html.rl-lite body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://t4.ftcdn.net/jpg/06/98/26/43/360_F_698264313_YvuR2HgVXaKkZCcfOORiha9cEU20UPSj.jpg') center/cover no-repeat}
+  html.rl-lite .flower-modal-overlay{background-attachment:scroll!important}
+  html.rl-lite .heart,html.rl-lite .petal,html.rl-lite .falling-flower,html.rl-lite .floating-magic-heart,html.rl-lite .photo-card,html.rl-lite .photo-card img,html.rl-lite .book-rose-emoji,html.rl-lite .lock-badge,html.rl-lite .door-icon-btn span,html.rl-lite .crown-garnish{filter:none!important}
+  html.rl-lite .photo-card,html.rl-lite .flower-lock-box,html.rl-lite .pin-photo-wrapper{animation-name:none}
+  html.rl-lite .flower-lock-box{animation:cutePopIn .6s both}
+  html.rl-lite .floating-magic-heart:nth-child(n+4){display:none}
+  html.rl-lite #relationshipTimePanel.is-open{animation:none;box-shadow:0 0 16px rgba(255,77,109,.7)}
+</style>
+</head>
 
             <body>
 
@@ -2735,28 +2750,23 @@ function handleTrackPlay(targetSongId, trackTitle) {
 // ULTRA FLUID FOREVER FLOWER RAIN 
 function startForeverFlowerRain() {
     const container = document.getElementById('flowerRainContainer');
-    const flowers = ['🌸', '🌹', '💖', '✨', '💕']; 
-    
+    if (!container || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const flowers = ['🌸', '🌹', '💖', '✨', '💕'];
+    const mobile = window.matchMedia('(max-width: 767px)').matches;
+    const interval = mobile ? 2200 : 1400;
+    const maxFlowers = mobile ? 3 : 6;
     setInterval(() => {
-        if (document.hidden) return; // Saves GPU/RAM frames when screen is off
-
+        if (document.hidden || container.childElementCount >= maxFlowers) return;
         const flower = document.createElement('div');
         flower.className = 'falling-flower';
-        flower.innerHTML = flowers[Math.floor(Math.random() * flowers.length)];
-        
+        flower.textContent = flowers[Math.floor(Math.random() * flowers.length)];
         flower.style.left = Math.random() * 100 + 'vw';
-        const duration = Math.random() * 5 + 4.5; 
+        const duration = 7 + Math.random() * 3;
         flower.style.animationDuration = duration + 's';
-        
-        const size = Math.random() * 10 + 14; 
-        flower.style.fontSize = size + 'px';
-        
+        flower.style.fontSize = (mobile ? 13 : 16 + Math.random() * 5) + 'px';
         container.appendChild(flower);
-        
-        setTimeout(() => {
-            flower.remove();
-        }, duration * 1000);
-    }, 320); 
+        setTimeout(() => flower.remove(), duration * 1000);
+    }, interval);
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -2968,14 +2978,6 @@ window.addEventListener('DOMContentLoaded', () => {
             }
             // ... baki next question ka logic ...
         }
-            currentQuizStep++;
-            let nextQ = quizQuestionsList[currentQuizStep - 1];
-            quizBox.innerHTML = `
-                <p class="quiz-progress-text" style="width: 100%;">Question ${currentQuizStep} of 3</p>
-                <h3 class="quiz-question-title" style="width: 100%;">${nextQ.q}</h3>
-                <textarea class="quiz-textarea" id="quiz_answer_input" placeholder="${nextQ.place}" style="width: 90%; margin-bottom: 15px;"></textarea>
-                <button class="quiz-submit-btn" onclick="submitSingleAnswer()" style="margin: 0 auto; display: block;">Submit Answer 💌</button>
-            `;
 
         // SUBMIT ANSWER FUNCTION
         function submitSingleAnswer() {
@@ -3220,16 +3222,25 @@ window.addEventListener('DOMContentLoaded', () => {
                 document.body.appendChild(petal);
                 setTimeout(() => { petal.remove(); }, 8000);
             }
-            setInterval(createPetal, 300);
+            // Lightweight romantic falling petals: capped so the page stays smooth.
+            const isSmallScreen = window.matchMedia('(max-width: 767px)').matches;
+            const petalInterval = isSmallScreen ? 1050 : 700;
+            const maxPetals = isSmallScreen ? 5 : 8;
+            setInterval(() => {
+                if (document.hidden || document.querySelectorAll('.petal').length >= maxPetals) return;
+                createPetal();
+            }, petalInterval);
 
+            // Small floating love emojis on taps/clicks, matching the original playful effect.
             document.addEventListener("click", function(e){
-                let circle = document.createElement("div");
-                circle.className = "click-effect";
-                circle.style.left = e.clientX + "px";
-                circle.style.top = e.clientY + "px";
-                document.body.appendChild(circle);
-                setTimeout(() => circle.remove(), 600);
-            });
+                const emoji = document.createElement("span");
+                emoji.className = "tap-love-emoji";
+                emoji.textContent = ["💖", "💕", "🌸", "✨", "🌹"][Math.floor(Math.random() * 5)];
+                emoji.style.left = e.clientX + "px";
+                emoji.style.top = e.clientY + "px";
+                document.body.appendChild(emoji);
+                setTimeout(() => emoji.remove(), 950);
+            }, { passive: true });
 
             function closePopup() {
                 document.getElementById('popup').style.display='none';
@@ -3404,7 +3415,7 @@ window.addEventListener('DOMContentLoaded', () => {
             }
 
             function playLocal(id){
-                const all = ['song1', 'song2', 'song3',];
+                const all = [...document.querySelectorAll('audio[id^="song"]')].map(el => el.id);
                 let current = document.getElementById(id);
                 let viz = document.getElementById('visualizer');
                 
@@ -3428,37 +3439,19 @@ window.addEventListener('DOMContentLoaded', () => {
             </script>
         <script>
             function updateMeetCounter() {
-                // Tumhari aur Akanksha ki milne ki exact date aur time
-                const startDate = new Date(2026, 3, 22, 19, 2, 0); // 22 April 2026, 19:02
+                // Relationship start: 31 May 2026, 7:53 PM (India time)
+                const startDate = new Date('2026-05-31T19:53:00+05:30');
                 const now = new Date();
-
-                // Dono dates ke beech ka difference
-                let difference = now.getTime() - startDate.getTime();
-                if (difference < 0) difference = 0;
-
-                // Baki ke hours, minutes aur seconds nikalne ke liye standard math
-                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-                // Days ko humne yahan force karke '22' kar diya hai jaisa tumne kaha
-                const days = 24;
-
-                // Format: 24d 7h 45m 56s
-                const counterString = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-
-                // HTML mein display karne ke liye
+                let difference = Math.max(0, now.getTime() - startDate.getTime());
+                const days = Math.floor(difference / 86400000);
+                const hours = Math.floor((difference % 86400000) / 3600000);
+                const minutes = Math.floor((difference % 3600000) / 60000);
+                const seconds = Math.floor((difference % 60000) / 1000);
                 const element = document.getElementById('liveMeetCounter');
-                if (element) {
-                    element.textContent = counterString;
-                }
+                if (element) element.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
             }
-
-            // Har ek second mein counter refresh hoga
-            setInterval(updateMeetCounter, 1000);
-
-            // Page load hote hi turant chalega
             updateMeetCounter();
+            setInterval(updateMeetCounter, 1000);
             
         </script>
         
@@ -4521,7 +4514,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
             <div class="photo-card-wrapper">
               <div class="photo-card" onclick="showPhotoDetails('video.4.mp4', 'priceless memory! 🥹❤️✨')">
-                <video src="video.4.mp4" autoplay muted loop playsinline style="width: 100%; height: 235px; object-fit: cover; border-radius: 2px;"></video>
+                <video class="lazy-memory-video" data-src="video.4.mp4" muted loop playsinline preload="none" style="width: 100%; height: 235px; object-fit: cover; border-radius: 2px;"></video>
                 <p>priceless memory! 🥹❤️✨</p>
               </div>
             </div>
@@ -4873,6 +4866,219 @@ window.addEventListener('DOMContentLoaded', () => {
       if (typingInterval) clearInterval(typingInterval);
     }
   </script>
+
+
+
+<style id="romantic-tap-emoji-style">
+  .tap-love-emoji {
+    position: fixed; z-index: 9998; pointer-events: none;
+    font-size: 20px; line-height: 1;
+    transform: translate(-50%, -50%);
+    animation: tapLoveFloat .95s ease-out forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes tapLoveFloat {
+    0% { opacity: 0; transform: translate(-50%, -30%) scale(.55) rotate(-12deg); }
+    18% { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(-50% + 8px), -75px) scale(1.35) rotate(18deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .tap-love-emoji { animation-duration: .01ms; } }
+</style>
+
+<style id="relationship-logo-widget-style">
+  #relationshipLogoButton{position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:10020;width:38px;height:38px;padding:2px;border:2px solid rgba(255,190,205,.95);border-radius:50%;background:linear-gradient(145deg,#ff557d,#8f123b);box-shadow:0 3px 14px rgba(255,55,115,.38);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:relationshipLogoVibrate .34s linear infinite;will-change:transform}
+  #relationshipLogoButton img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+  #relationshipLogoButton img[src=""]{display:none}
+  #relationshipLogoButton .rl-fallback{color:white;font-size:21px;line-height:1}
+  @keyframes relationshipLogoVibrate{0%,100%{translate:0 0;rotate:0deg}25%{translate:-1px 0;rotate:-3deg}50%{translate:1px 0;rotate:3deg}75%{translate:-1px 0;rotate:-2deg}}
+  #relationshipTimePanel{position:fixed;left:58px;top:50%;transform:translateY(-50%) scale(.97);transform-origin:left center;z-index:10019;width:174px;padding:11px;color:#fff;text-align:center;border:1px solid rgba(255,143,163,.65);border-radius:13px;background:rgba(38,5,19,.96);box-shadow:0 7px 24px rgba(0,0,0,.32);font-family:'Poppins',sans-serif;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s}
+  #relationshipTimePanel.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(-50%) scale(1)}
+  #relationshipTimePanel .rl-heading{color:#ffb3c1;font:600 15px 'Dancing Script',cursive;margin:0 14px 5px}
+  #relationshipTimePanel .rl-date{color:#ffe0e7;font-size:9px;margin-bottom:8px}
+  #relationshipTimePanel .rl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+  #relationshipTimePanel .rl-unit{padding:5px 2px;border-radius:7px;background:rgba(255,255,255,.09)}
+  #relationshipTimePanel .rl-value{display:block;color:#fff;font-size:16px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+  #relationshipTimePanel .rl-label{display:block;color:#ffb3c1;font-size:8px;text-transform:uppercase}
+  #relationshipTimePanel .rl-note{margin-top:7px;color:#f5dce2;font-size:8px}
+  #relationshipTimePanel .rl-close{position:absolute;top:2px;right:5px;border:0;background:transparent;color:#ffd6df;font-size:18px;cursor:pointer}
+  @media(max-width:480px){#relationshipLogoButton{left:7px;width:34px;height:34px}#relationshipTimePanel{left:49px;width:160px;padding:9px}#relationshipTimePanel .rl-value{font-size:15px}}
+  @media(prefers-reduced-motion:reduce){#relationshipLogoButton{animation:none}#relationshipTimePanel{transition:none}}
+  #relationshipLogoButton img:not([src=""]) + .rl-fallback{display:none}
+  #relationshipLogoButton.rl-pop{animation:rlPop .7s cubic-bezier(.34,1.56,.64,1)}
+  #relationshipLogoButton::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid #ff8fa3;opacity:0;pointer-events:none}
+  #relationshipLogoButton.rl-pop::after{animation:rlRipple .7s ease-out}
+  @keyframes rlPop{0%{scale:1;rotate:0deg}30%{scale:.82;rotate:-12deg}65%{scale:1.3;rotate:8deg}100%{scale:1;rotate:0deg}}
+  @keyframes rlRipple{0%{transform:scale(1);opacity:1}100%{transform:scale(2.4);opacity:0}}
+  #relationshipTimePanel{transform:translate(-14px,-50%) scale(.85);transition:opacity .35s ease,transform .5s cubic-bezier(.34,1.56,.64,1),visibility .35s}
+  #relationshipTimePanel.is-open{transform:translate(0,-50%) scale(1)}
+  @media(prefers-reduced-motion:reduce){#relationshipLogoButton.rl-pop,#relationshipLogoButton.rl-pop::after{animation:none}#relationshipTimePanel{transition:none}}
+</style>
+<button id="relationshipLogoButton" type="button" aria-label="Open our first anniversary countdown" aria-expanded="false" aria-controls="relationshipTimePanel">
+  <!-- Add your logo image path in src later. Keep it blank for now. -->
+  <img id="relationshipLogoImage" src="img.31.jpeg" alt="img.31">
+  <span class="rl-fallback" aria-hidden="true">♥</span>
+</button>
+<section id="relationshipTimePanel" aria-hidden="true" aria-label="Countdown to our first anniversary">
+  <button class="rl-close" id="relationshipTimeClose" type="button" aria-label="Close countdown">×</button>
+  <div class="rl-heading">Our First Anniversary ❤️</div>
+  <div class="rl-date">31 MAY 2027 · 7:53 PM</div>
+  <div class="rl-grid">
+    <div class="rl-unit"><span class="rl-value" id="rlDays">---</span><span class="rl-label">Days</span></div>
+    <div class="rl-unit"><span class="rl-value" id="rlHours">--</span><span class="rl-label">Hours</span></div>
+    <div class="rl-unit"><span class="rl-value" id="rlMinutes">--</span><span class="rl-label">Minutes</span></div>
+    <div class="rl-unit"><span class="rl-value" id="rlSeconds">--</span><span class="rl-label">Seconds</span></div>
+  </div>
+  <div class="rl-note">Since 31 May 2026 · 7:53 PM ❤️<br><span id="rlSince"></span></div>
+</section>
+<script id="relationship-logo-widget-script">
+(() => {
+  const button=document.getElementById('relationshipLogoButton');
+  const panel=document.getElementById('relationshipTimePanel');
+  const closeButton=document.getElementById('relationshipTimeClose');
+  if(!button||!panel||!closeButton)return;
+  const anniversary=new Date('2027-05-31T19:53:00+05:30').getTime();
+  let timerId=null;
+  function updateCountdown(){
+    const remaining=Math.max(0,anniversary-Date.now());
+    const values=[Math.floor(remaining/86400000),Math.floor(remaining%86400000/3600000),Math.floor(remaining%3600000/60000),Math.floor(remaining%60000/1000)];
+    ['rlDays','rlHours','rlMinutes','rlSeconds'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=String(values[i]).padStart(i===0?1:2,'0');});
+    const passed=Math.max(0,Date.now()-new Date('2026-05-31T19:53:00+05:30').getTime());
+    const since=document.getElementById('rlSince');
+    if(since)since.textContent=`${Math.floor(passed/86400000)}d ${Math.floor(passed%86400000/3600000)}h ${Math.floor(passed%3600000/60000)}m ${Math.floor(passed%60000/1000)}s saath`;
+    if(remaining===0){const heading=panel.querySelector('.rl-heading');if(heading)heading.textContent='Happy First Anniversary! ❤️';}
+  }
+  function openPanel(){panel.classList.add('is-open');panel.setAttribute('aria-hidden','false');button.setAttribute('aria-expanded','true');updateCountdown();if(timerId===null)timerId=window.setInterval(updateCountdown,1000);}
+  function closePanel(){panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');button.setAttribute('aria-expanded','false');if(timerId!==null){window.clearInterval(timerId);timerId=null;}}
+  button.addEventListener('animationend',e=>{if(e.animationName==='rlPop')button.classList.remove('rl-pop');});
+  button.addEventListener('click',()=>{button.classList.remove('rl-pop');void button.offsetWidth;button.classList.add('rl-pop');});
+  button.addEventListener('click',()=>panel.classList.contains('is-open')?closePanel():openPanel());
+  closeButton.addEventListener('click',closePanel);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();});
+  document.addEventListener('click',e=>{if(!panel.contains(e.target)&&!button.contains(e.target))closePanel();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(timerId!==null){window.clearInterval(timerId);timerId=null;}}else if(panel.classList.contains('is-open')&&timerId===null){updateCountdown();timerId=window.setInterval(updateCountdown,1000);}});
+})();
+</script>
+<style id="rl-romance-style">
+  #rlRain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10018;opacity:0;transition:opacity .8s ease}
+  #rlRain.on{opacity:1}
+  #relationshipTimePanel.is-open{animation:rlGlow 1.8s ease-in-out infinite alternate}
+  #relationshipTimePanel.is-open .rl-heading,#relationshipTimePanel.is-open .rl-date,#relationshipTimePanel.is-open .rl-unit,#relationshipTimePanel.is-open .rl-note{animation:rlBloom .7s cubic-bezier(.34,1.56,.64,1) both}
+  #relationshipTimePanel.is-open .rl-date{animation-delay:.1s}
+  #relationshipTimePanel.is-open .rl-unit:nth-child(1){animation-delay:.2s}
+  #relationshipTimePanel.is-open .rl-unit:nth-child(2){animation-delay:.3s}
+  #relationshipTimePanel.is-open .rl-unit:nth-child(3){animation-delay:.4s}
+  #relationshipTimePanel.is-open .rl-unit:nth-child(4){animation-delay:.5s}
+  #relationshipTimePanel.is-open .rl-note{animation-delay:.65s}
+  @keyframes rlGlow{from{box-shadow:0 0 10px rgba(255,77,109,.45)}to{box-shadow:0 0 34px rgba(255,120,160,.95)}}
+  @keyframes rlBloom{from{opacity:0;transform:translateY(12px) scale(.7)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){#rlRain{display:none}#relationshipTimePanel.is-open,#relationshipTimePanel.is-open *{animation:none!important}}
+</style>
+<canvas id="rlRain" aria-hidden="true"></canvas>
+<script id="rl-romance-script">
+(() => {
+  const panel=document.getElementById('relationshipTimePanel'),btn=document.getElementById('relationshipLogoButton'),cv=document.getElementById('rlRain');
+  if(!panel||!btn||!cv||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const lite=document.documentElement.classList.contains('rl-lite');
+  let x=cv.getContext('2d');
+  const main=x,sprites={},colors=['#ff4d6d','#ff758f','#ffb3c1','#c9184a','#ffd6df'];
+  let W,H,items=[],frame=null,last=0,open=false;
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  function size(){const d=lite?1:Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);}
+  // type: 0 = petal, 1 = phool, 2 = dil
+  function faller(y){const r=Math.random(),depth=rnd(.5,1.3);return{type:r<.75?0:r<.93?1:2,x:rnd(0,W),y:y,s:rnd(9,17)*depth,vx:rnd(-.3,.5),vy:rnd(.8,1.6)*depth,a:rnd(0,6.3),va:rnd(-.03,.03),f:rnd(0,6.3),vf:rnd(.02,.06),c:colors[Math.random()*colors.length|0],o:Math.min(1,depth),burst:false};}
+  function burst(){const b=btn.getBoundingClientRect();for(let i=0;i<(lite?14:36);i++){const p=faller(b.top+b.height/2),ang=rnd(-1.5,1.5),sp=rnd(3,9);p.x=b.left+b.width/2;p.vx=Math.cos(ang)*sp;p.vy=Math.sin(ang)*sp-2;p.type=i%3?2:1;p.burst=true;items.push(p);}}
+  function petal(s){const g=x.createLinearGradient(0,-s,0,s);g.addColorStop(0,'#ffe0e8');g.addColorStop(1,x.fillStyle);x.fillStyle=g;x.beginPath();x.moveTo(0,s);x.bezierCurveTo(-s*1.2,s*.2,-s*.8,-s,0,-s*.6);x.bezierCurveTo(s*.8,-s,s*1.2,s*.2,0,s);x.fill();}
+  function sprite(p){
+    const key=p.type+p.c;
+    if(!sprites[key]){const c=document.createElement('canvas');c.width=c.height=64;x=c.getContext('2d');paint({type:p.type,c:p.c,s:20,x:32,y:32,a:0,f:0,o:1});x=main;sprites[key]=c;}
+    return sprites[key];
+  }
+  function draw(p){
+    const d=p.s*3.2;
+    x.save();x.translate(p.x,p.y);x.rotate(p.a);x.globalAlpha=p.o;
+    if(p.type===0)x.scale(Math.cos(p.f)*.8+.2,1);
+    x.drawImage(sprite(p),-d/2,-d/2,d,d);x.restore();
+  }
+  function paint(p){
+    x.save();x.translate(p.x,p.y);x.rotate(p.a);x.globalAlpha=p.o;x.fillStyle=p.c;
+    if(p.type===0){x.scale(Math.cos(p.f)*.8+.2,1);petal(p.s);}
+    else if(p.type===1){for(let i=0;i<5;i++){x.rotate(Math.PI*2/5);x.save();x.translate(0,-p.s*.55);x.fillStyle=p.c;petal(p.s*.6);x.restore();}x.fillStyle='#ffd166';x.beginPath();x.arc(0,0,p.s*.22,0,7);x.fill();}
+    else{const s=p.s*.8;x.beginPath();x.moveTo(0,s);x.bezierCurveTo(-s*1.6,0,-s*.8,-s*1.2,0,-s*.4);x.bezierCurveTo(s*.8,-s*1.2,s*1.6,0,0,s);x.fill();}
+    x.restore();
+  }
+  function tick(t){
+    const k=last?Math.min((t-last)/16.7,3):1;last=t;x.clearRect(0,0,W,H);
+    const max=lite?40:150;
+    if(open&&items.length<max)for(let i=0;i<(lite?1:2);i++)items.push(faller(-20));
+    items=items.filter(p=>{
+      if(p.burst){p.vx*=Math.pow(.97,k);p.vy+=.12*k;if(p.vy>2)p.vy=2;}
+      p.f+=p.vf*k;p.a+=p.va*k;p.x+=(p.vx+Math.sin(p.f)*.8)*k;p.y+=p.vy*k;draw(p);
+      return p.y<H+30;
+    });
+    if(open||items.length)frame=requestAnimationFrame(tick);
+    else{frame=null;cv.classList.remove('on');}
+  }
+  function start(){size();cv.classList.add('on');for(let i=0;i<(lite?20:50);i++)items.push(faller(rnd(-H*.6,0)));burst();if(!frame){last=0;frame=requestAnimationFrame(tick);}}
+  new MutationObserver(()=>{const now=panel.classList.contains('is-open');if(now===open)return;open=now;if(now)start();}).observe(panel,{attributes:true,attributeFilter:['class']});
+  addEventListener('resize',()=>{if(frame)size();});
+})();
+</script>
+<script id="rl-offscreen-pause">
+addEventListener('load',()=>{
+  if(!('IntersectionObserver' in window))return;
+  const io=new IntersectionObserver(list=>list.forEach(e=>e.target.classList.toggle('rl-paused',!e.isIntersecting)),{rootMargin:'100px'});
+  document.querySelectorAll('body *').forEach(el=>{
+    if(el.matches('.heart,.petal,.falling-flower'))return;
+    if(['',  '::before','::after'].some(q=>getComputedStyle(el,q||null).animationIterationCount.includes('infinite')))io.observe(el);
+  });
+});
+</script>
+<style id="rl-smooth-style">
+  button,.card,.key-btn,.photo-card,.luxury-track-row,#bookFrontCover{touch-action:manipulation}
+  .memories-content,.popup-box,.flower-modal-overlay,.scrollable-track-wrapper{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  html.rl-lite .flower-modal-overlay.unlocked-scroll{scroll-behavior:auto}
+  html.rl-lite button,html.rl-lite .card,html.rl-lite .luxury-track-row,html.rl-lite .key-btn{transition-property:transform,opacity,background-color,border-color!important;transition-duration:.2s!important}
+  html.rl-lite .photo-card{transition:transform .25s ease!important}
+</style>
+<script id="rl-smooth-script">
+(() => {
+  const lite=document.documentElement.classList.contains('rl-lite');
+  const hearts=window.createHearts;
+  if(hearts)window.createHearts=(n=20)=>{const room=(lite?18:60)-document.querySelectorAll('.heart').length;if(room>0)hearts(Math.min(n,room));};
+  const reveal=window.handleScrollReveal;
+  let waiting=false;
+  if(reveal)window.handleScrollReveal=()=>{if(waiting)return;waiting=true;requestAnimationFrame(()=>{waiting=false;reveal();});};
+})();
+</script>
+<script id="performance-tuning">
+(() => {
+  // Defer off-screen images and decode them asynchronously.
+  document.querySelectorAll('img').forEach(img => {
+    if (!img.hasAttribute('loading')) img.loading = 'lazy';
+    if (!img.hasAttribute('decoding')) img.decoding = 'async';
+  });
+  // Audio files download only when the visitor presses play.
+  document.querySelectorAll('audio').forEach(audio => { audio.preload = 'none'; });
+  // Load and play the memory video only while it is near the viewport.
+  const videos = document.querySelectorAll('video.lazy-memory-video');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      const video = entry.target;
+      if (entry.isIntersecting) {
+        if (!video.src && video.dataset.src) video.src = video.dataset.src;
+        video.play().catch(() => {});
+      } else { video.pause(); }
+    }), { rootMargin: '120px' });
+    videos.forEach(video => observer.observe(video));
+  } else {
+    videos.forEach(video => { video.src = video.dataset.src; });
+  }
+  // Pause ambient animations when the tab is hidden; browser timers also stay idle.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) document.querySelectorAll('video').forEach(v => v.pause());
+  });
+})();
+</script>
 
 </body>
 </html>
